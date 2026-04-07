@@ -55,13 +55,17 @@ struct BidiGenerateContentSetup: Encodable {
   /// turn.
   let outputAudioTranscription: BidiAudioTranscriptionConfig?
 
+  /// Configuration for realtime input, including automatic activity detection.
+  let realtimeInputConfig: BidiRealtimeInputConfig?
+
   init(model: String,
        generationConfig: BidiGenerationConfig? = nil,
        systemInstruction: ModelContent? = nil,
        tools: [Tool]? = nil,
        toolConfig: ToolConfig? = nil,
        inputAudioTranscription: BidiAudioTranscriptionConfig? = nil,
-       outputAudioTranscription: BidiAudioTranscriptionConfig? = nil) {
+       outputAudioTranscription: BidiAudioTranscriptionConfig? = nil,
+       realtimeInputConfig: BidiRealtimeInputConfig? = nil) {
     self.model = model
     self.generationConfig = generationConfig
     self.systemInstruction = systemInstruction
@@ -69,8 +73,23 @@ struct BidiGenerateContentSetup: Encodable {
     self.toolConfig = toolConfig
     self.inputAudioTranscription = inputAudioTranscription
     self.outputAudioTranscription = outputAudioTranscription
+    self.realtimeInputConfig = realtimeInputConfig
   }
 }
 
 @available(watchOS, unavailable)
 struct BidiAudioTranscriptionConfig: Encodable {}
+
+/// Configuration for realtime input processing.
+@available(watchOS, unavailable)
+struct BidiRealtimeInputConfig: Encodable {
+  let automaticActivityDetection: BidiAutomaticActivityDetection?
+}
+
+/// Controls whether the server performs automatic activity detection.
+@available(watchOS, unavailable)
+struct BidiAutomaticActivityDetection: Encodable {
+  /// When `true`, automatic (server-side) activity detection is disabled.
+  /// The client must send `activityStart` and `activityEnd` signals manually.
+  let disabled: Bool?
+}

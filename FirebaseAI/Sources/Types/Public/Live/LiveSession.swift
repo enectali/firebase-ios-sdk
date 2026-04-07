@@ -134,6 +134,30 @@ public final class LiveSession: Sendable {
     await sendContent([ModelContent(parts: parts)], turnComplete: turnComplete)
   }
 
+  /// Signals the start of user activity to the server.
+  ///
+  /// This should only be called when automatic activity detection is disabled
+  /// (via ``LiveGenerationConfig/init(temperature:topP:topK:candidateCount:maxOutputTokens:presencePenalty:frequencyPenalty:responseModalities:speech:inputAudioTranscription:outputAudioTranscription:automaticActivityDetectionDisabled:)``
+  /// with `automaticActivityDetectionDisabled: true`).
+  ///
+  /// Call this when the user begins speaking, before streaming audio with
+  /// ``sendAudioRealtime(_:)``.
+  public func sendActivityStart() async {
+    let message = BidiGenerateContentRealtimeInput(activityStart: .init())
+    await service.send(.realtimeInput(message))
+  }
+
+  /// Signals the end of user activity to the server.
+  ///
+  /// This should only be called when automatic activity detection is disabled.
+  ///
+  /// Call this when the user stops speaking. The server will then process the
+  /// accumulated audio and generate a response.
+  public func sendActivityEnd() async {
+    let message = BidiGenerateContentRealtimeInput(activityEnd: .init())
+    await service.send(.realtimeInput(message))
+  }
+
   /// Permanently stop the conversation with the model, and close the connection to the server
   ///
   /// This method will be called automatically when the ``LiveSession`` is deinitialized, but this
